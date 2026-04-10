@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Denúncia Anônima Segura</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --surface: #111720;
+      --surface2: #19212d;
+      --border: #1f2d3d;
+      --accent: #00e5a0;
+      --accent2: #0077ff;
+      --danger: #ff4560;
+      --text: #c9d6e3;
+      --text-dim: #5a7080;
+      --text-bright: #eaf2fb;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10,14,20,0.95);
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    .logo-text {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-bright);
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    .header-badge {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0.9;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--text-bright);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+
+    /* STEPS NAV */
+    .steps-nav {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 2.5rem auto 0;
+      max-width: 700px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .step-btn {
+      flex: 1;
+      padding: 0.75rem 0.5rem;
+      background: none;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      letter-spacing: 0.05em;
+    }
+
+    .step-btn:last-child { border-right: none; }
+
+    .step-btn .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-dim);
+      font-size: 0.65rem;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .step-btn.active {
+      color: var(--accent);
+      background: rgba(0,229,160,0.05);
+    }
+
+    .step-btn.active .step-num {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .step-btn.done .step-num {
+      background: var(--accent2);
+      color: #fff;
+    }
+
+    .step-btn.done { color: var(--accent2); }
+
+    /* MAIN CONTENT */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 760px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    /* CARDS / SECTIONS */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      display: none;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .section-card.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-bright);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-title .tag {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      background: rgba(0,229,160,0.12);
+      color: var(--accent);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.1em;
+    }
+
+    .section-desc {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    /* CATEGORY GRID */
+    .cat-group { margin-bottom: 1.5rem; }
+
+    .cat-group-title {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--accent2);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .cat-option {
+      position: relative;
+    }
+
+    .cat-option input[type="radio"] {
+      position: absolute; opacity: 0; width: 0; height: 0;
+    }
+
+    .cat-option label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: var(--text);
+      transition: all 0.15s;
+      background: var(--surface2);
+    }
+
+    .cat-option label::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 2px solid var(--text-dim);
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .cat-option input:checked + label {
+      border-color: var(--accent);
+      color: var(--text-bright);
+      background: rgba(0,229,160,0.06);
+    }
+
+    .cat-option input:checked + label::before {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* INPUTS */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-row.single { grid-template-columns: 1fr; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-bright);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 0.65rem 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    /* FILE UPLOAD */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(0,229,160,0.04);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+
+    .upload-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    .upload-label {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .upload-label strong { color: var(--accent); }
+
+    .upload-types {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      margin-top: 0.4rem;
+      opacity: 0.7;
+    }
+
+    .file-list {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    .file-item .file-icon { font-size: 1rem; }
+    .file-item .file-name { flex: 1; truncate: true; }
+
+    .file-item .file-remove {
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* BUTTONS */
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.75rem;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .btn-outline:hover { border-color: var(--text-dim); color: var(--text); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-primary:hover { background: #00ffb3; transform: translateY(-1px); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* PROTOCOL CARD */
+    .protocol-card {
+      background: linear-gradient(135deg, rgba(0,229,160,0.08), rgba(0,119,255,0.08));
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    .protocol-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    .protocol-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .protocol-number {
+      font-family: var(--mono);
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .protocol-date {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+
+    .protocol-warning {
+      background: rgba(255,69,96,0.08);
+      border: 1px solid rgba(255,69,96,0.25);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--danger);
+      margin-bottom: 1.5rem;
+    }
+
+    .copy-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* STATUS LOOKUP */
+    .status-lookup {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-result {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .status-result.show { display: block; }
+
+    .status-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 1rem;
+    }
+
+    .status-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1.2rem;
+      position: relative;
+    }
+
+    .status-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 30px;
+      width: 2px;
+      height: calc(100% - 18px);
+      background: var(--border);
+    }
+
+    .status-step.done::after { background: var(--accent); }
+
+    .step-dot {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    .status-step.done .step-dot {
+      border-color: var(--accent);
+      background: rgba(0,229,160,0.1);
+      color: var(--accent);
+    }
+
+    .status-step.current .step-dot {
+      border-color: var(--accent2);
+      background: rgba(0,119,255,0.15);
+      color: var(--accent2);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,119,255,0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(0,119,255,0); }
+    }
+
+    .step-info { padding-top: 0.2rem; }
+
+    .step-info .step-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 0.2rem;
+    }
+
+    .status-step:not(.done):not(.current) .step-info .step-title { color: var(--text-dim); }
+
+    .step-info .step-date {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+    }
+
+    /* NOTICE BAR */
+    .notice {
+      background: rgba(0,119,255,0.07);
+      border: 1px solid rgba(0,119,255,0.2);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent2);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* SUMMARY */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+
+    .summary-item .s-label {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    .summary-item .s-val {
+      font-size: 0.85rem;
+      color: var(--text-bright);
+      font-weight: 700;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 580px) {
+      .form-row { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: 1fr; }
+      .step-btn span.label { display: none; }
+    }
+
+    /* SUCCESS ANIMATION */
+    .checkmark-anim {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(0,229,160,0.15);
+      border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 1rem;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">Denúncia<span>Segura</span></div>
+  </div>
+  <div class="header-badge">ANÔNIMO &amp; SEGURO</div>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">// sistema de denúncias anônimas</div>
+  <h1>Sua voz importa.<br/><em>Sua identidade, não.</em></h1>
+  <p>Faça uma denúncia com segurança, sem precisar se identificar.<br/>Acompanhe o andamento pelo número de protocolo gerado.</p>
+
+  <!-- STEPS NAV -->
+  <div class="steps-nav">
+    <button class="step-btn active" data-step="1" onclick="goStep(1)">
+      <span class="step-num">1</span>
+      <span class="label">Categoria</span>
+    </button>
+    <button class="step-btn" data-step="2" onclick="goStep(2)">
+      <span class="step-num">2</span>
+      <span class="label">Localização</span>
+    </button>
+    <button class="step-btn" data-step="3" onclick="goStep(3)">
+      <span class="step-num">3</span>
+      <span class="label">Detalhes</span>
+    </button>
+    <button class="step-btn" data-step="4" onclick="goStep(4)">
+      <span class="step-num">4</span>
+      <span class="label">Evidências</span>
+    </button>
+    <button class="step-btn" data-step="5" onclick="goStep(5)">
+      <span class="step-num">5</span>
+      <span class="label">Revisão</span>
+    </button>
+  </div>
+</div>
+
+<main>
+
+  <!-- STEP 1: CATEGORIA -->
+  <div class="section-card active" id="step-1">
+    <div class="section-title">
+      Selecione a categoria da denúncia
+      <span class="tag">EX. 1</span>
+    </div>
+    <div class="section-desc">Escolha a opção que melhor descreve o tipo de ocorrência.</div>
+
+    <!-- A: Segurança e Violência -->
+    <div class="cat-group">
+      <div class="cat-group-title">🔴 A — Segurança e Violência</div>
+      <div class="cat-grid">
+        <div class="cat-option"><input type="radio" name="categoria" id="c1" value="Violência contra a mulher"><label for="c1">Violência contra a mulher</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c2" value="Violência contra crianças"><label for="c2">Violência contra crianças</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c3" value="Violência contra idosos"><label for="c3">Violência contra idosos</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c4" value="Furto/Roubo"><label for="c4">Furto / Roubo</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c5" value="Drogas"><label for="c5">Drogas</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c6" value="Atividade suspeita"><label for="c6">Atividade suspeita</label></div>
+      </div>
+    </div>
+
+    <!-- B: Direitos e Conduta -->
+    <div class="cat-group">
+      <div class="cat-group-title">🔵 B — Direitos e Conduta</div>
+      <div class="cat-grid">
+        <div class="cat-option"><input type="radio" name="categoria" id="c7" value="Assédio moral/sexual"><label for="c7">Assédio moral / sexual</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c8" value="Bullying/Cyberbullying"><label for="c8">Bullying / Cyberbullying</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c9" value="Discriminação"><label for="c9">Discriminação</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c10" value="Direitos humanos"><label for="c10">Direitos humanos</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c11" value="Denúncia institucional"><label for="c11">Denúncia institucional</label></div>
+      </div>
+    </div>
+
+    <!-- C: Meio Ambiente -->
+    <div class="cat-group">
+      <div class="cat-group-title">🟢 C — Meio Ambiente e Bem-Estar</div>
+      <div class="cat-grid">
+        <div class="cat-option"><input type="radio" name="categoria" id="c12" value="Maus-tratos a animais"><label for="c12">Maus-tratos a animais</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c13" value="Crimes ambientais"><label for="c13">Crimes ambientais</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c14" value="Perturbação do sossego"><label for="c14">Perturbação do sossego</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c15" value="Situações de risco"><label for="c15">Situações de risco</label></div>
+      </div>
+    </div>
+
+    <!-- D: Cidade -->
+    <div class="cat-group">
+      <div class="cat-group-title">🟡 D — Cidade e Serviços</div>
+      <div class="cat-grid">
+        <div class="cat-option"><input type="radio" name="categoria" id="c16" value="Infraestrutura urbana"><label for="c16">Infraestrutura urbana</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c17" value="Serviços públicos"><label for="c17">Serviços públicos</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c18" value="Transporte e trânsito"><label for="c18">Transporte e trânsito</label></div>
+        <div class="cat-option"><input type="radio" name="categoria" id="c19" value="Irregularidades escolares"><label for="c19">Irregularidades escolares</label></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="nextStep(1)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: LOCALIZAÇÃO -->
+  <div class="section-card" id="step-2">
+    <div class="section-title">
+      Localização da ocorrência
+      <span class="tag">EX. 2</span>
+    </div>
+    <div class="section-desc">Informe onde aconteceu. Quanto mais detalhes, melhor.</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="bairro">Bairro</label>
+        <input type="text" id="bairro" placeholder="Ex: Centro, Vila Nova..."/>
+      </div>
+      <div class="form-group">
+        <label for="rua">Rua / Avenida</label>
+        <input type="text" id="rua" placeholder="Ex: Rua das Flores, 123"/>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="form-group">
+        <label for="referencia">Ponto de referência</label>
+        <input type="text" id="referencia" placeholder="Ex: Próximo ao mercado, em frente à escola..."/>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="form-group">
+        <label for="descricao">Descrição da ocorrência</label>
+        <textarea id="descricao" placeholder="Descreva o que aconteceu com o máximo de detalhes que se lembrar..."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="prevStep(2)">← Voltar</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: DETALHES ADICIONAIS -->
+  <div class="section-card" id="step-3">
+    <div class="section-title">
+      Informações adicionais
+      <span class="tag">EX. 2</span>
+    </div>
+    <div class="section-desc">Dados opcionais que ajudam na investigação.</div>
+
+    <div class="notice">ℹ️ Nenhuma informação pessoal sua é coletada. Você permanece 100% anônimo.</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="data-ocorrencia">Data da ocorrência</label>
+        <input type="date" id="data-ocorrencia"/>
+      </div>
+      <div class="form-group">
+        <label for="hora-ocorrencia">Hora aproximada</label>
+        <input type="time" id="hora-ocorrencia"/>
+      </div>
+    </div>
+
+    <div class="form-row single">
+      <div class="form-group">
+        <label for="urgencia">Nível de urgência</label>
+        <select id="urgencia">
+          <option value="">Selecione...</option>
+          <option value="baixa">🟢 Baixa — situação não imediata</option>
+          <option value="media">🟡 Média — requer atenção em breve</option>
+          <option value="alta">🔴 Alta — situação urgente / em andamento</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="prevStep(3)">← Voltar</button>
+      <button class="btn btn-primary" onclick="nextStep(3)">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: EVIDÊNCIAS -->
+  <div class="section-card" id="step-4">
+    <div class="section-title">
+      Anexar evidências
+      <span class="tag">EX. 3</span>
+    </div>
+    <div class="section-desc">Opcional. Imagens, vídeos ou documentos que comprovem a denúncia.</div>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx" onchange="handleFiles(this.files)"/>
+      <div class="upload-icon">📎</div>
+      <div class="upload-label">
+        <strong>Clique para anexar</strong> ou arraste arquivos aqui
+      </div>
+      <div class="upload-types">Aceito: imagens, vídeos, PDF, documentos Word</div>
+    </div>
+
+    <div class="file-list" id="fileList"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="prevStep(4)">← Voltar</button>
+      <button class="btn btn-primary" onclick="nextStep(4)">Revisar denúncia →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: REVISÃO -->
+  <div class="section-card" id="step-5">
+    <div class="section-title">
+      Revisar e enviar
+      <span class="tag">EX. 4</span>
+    </div>
+    <div class="section-desc">Confira os dados antes de enviar. Após o envio, você receberá um protocolo.</div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="prevStep(5)">← Editar</button>
+      <button class="btn btn-primary" onclick="submitDenuncia()">✔ Enviar denúncia</button>
+    </div>
+  </div>
+
+  <!-- PROTOCOLO (hidden inicialmente) -->
+  <div class="section-card" id="step-protocolo">
+    <div class="protocol-card">
+      <div class="checkmark-anim">✅</div>
+      <div class="protocol-label">número de protocolo</div>
+      <div class="protocol-number" id="protocolNum">—</div>
+      <div class="protocol-date" id="protocolDate">—</div>
+      <div class="protocol-warning">⚠️ Guarde este número. Ele é a única forma de acompanhar sua denúncia.</div>
+      <button class="copy-btn" onclick="copyProtocol()">📋 Copiar protocolo</button>
+    </div>
+  </div>
+
+  <!-- SEPARADOR -->
+  <div style="height: 2rem;"></div>
+
+  <!-- ACOMPANHAMENTO DE STATUS -->
+  <div class="section-card active" id="status-section">
+    <div class="section-title">
+      Acompanhar denúncia
+      <span class="tag">EX. 5</span>
+    </div>
+    <div class="section-desc">Insira o número do protocolo para verificar o andamento.</div>
+
+    <div class="status-lookup">
+      <div class="form-row" style="margin-bottom:0; align-items:flex-end;">
+        <div class="form-group">
+          <label for="protocolInput">Número de protocolo</label>
+          <input type="text" id="protocolInput" placeholder="Ex: DEN-2024-000001" style="font-size:1rem; letter-spacing:0.05em;"/>
+        </div>
+        <div>
+          <button class="btn btn-primary" style="width:100%; margin-bottom:0.05rem;" onclick="checkStatus()">Consultar</button>
+        </div>
+      </div>
+
+      <div class="status-result" id="statusResult">
+        <div id="statusHeader" style="margin-bottom:1rem;"></div>
+        <div class="status-timeline" id="statusTimeline"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+  const attachedFiles = [];
+  let generatedProtocol = null;
+
+  const denunciasDB = {};
+
+  function goStep(n) {
+    document.querySelectorAll('.section-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+
+    const card = document.getElementById('step-' + n);
+    if (card) {
+      card.classList.add('active');
+      const btn = document.querySelector('[data-step="' + n + '"]');
+      if (btn) btn.classList.add('active');
+    }
+    currentStep = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep(from) {
+    if (from === 1) {
+      const cat = document.querySelector('input[name="categoria"]:checked');
+      if (!cat) { alert('Por favor, selecione uma categoria de denúncia.'); return; }
+    }
+    if (from === 2) {
+      const bairro = document.getElementById('bairro').value.trim();
+      const descricao = document.getElementById('descricao').value.trim();
+      if (!bairro || !descricao) { alert('Preencha pelo menos o bairro e a descrição da ocorrência.'); return; }
+    }
+    if (from < totalSteps) {
+      markDone(from);
+      goStep(from + 1);
+      if (from + 1 === 5) buildSummary();
+    }
+  }
+
+  function prevStep(from) {
+    if (from > 1) goStep(from - 1);
+  }
+
+  function markDone(step) {
+    const btn = document.querySelector('[data-step="' + step + '"]');
+    if (btn) { btn.classList.remove('active'); btn.classList.add('done'); }
+  }
+
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
+      if (attachedFiles.find(f => f.name === file.name)) return;
+      attachedFiles.push(file);
+    });
+    renderFileList();
+  }
+
+  function renderFileList() {
+    const list = document.getElementById('fileList');
+    list.innerHTML = '';
+    attachedFiles.forEach((file, i) => {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const icon = ['jpg','jpeg','png','gif','webp'].includes(ext) ? '🖼️'
+                 : ['mp4','mov','avi','mkv'].includes(ext) ? '🎬'
+                 : ['pdf'].includes(ext) ? '📄' : '📎';
+      list.innerHTML += `
+        <div class="file-item">
+          <span class="file-icon">${icon}</span>
+          <span class="file-name">${file.name}</span>
+          <span class="file-remove" onclick="removeFile(${i})">✕</span>
+        </div>`;
+    });
+  }
+
+  function removeFile(i) {
+    attachedFiles.splice(i, 1);
+    renderFileList();
+  }
+
+  // Drag & drop
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function buildSummary() {
+    const cat = document.querySelector('input[name="categoria"]:checked');
+    const data = {
+      'Categoria': cat ? cat.value : '—',
+      'Bairro': document.getElementById('bairro').value || '—',
+      'Rua': document.getElementById('rua').value || '—',
+      'Referência': document.getElementById('referencia').value || '—',
+      'Data': document.getElementById('data-ocorrencia').value || '—',
+      'Urgência': document.getElementById('urgencia').value || '—',
+      'Arquivos': attachedFiles.length > 0 ? attachedFiles.length + ' anexo(s)' : 'Nenhum',
+    };
+
+    const grid = document.getElementById('summaryGrid');
+    grid.innerHTML = Object.entries(data).map(([k,v]) => `
+      <div class="summary-item">
+        <div class="s-label">${k}</div>
+        <div class="s-val">${v}</div>
+      </div>`).join('');
+  }
+
+  function generateProtocol() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const seq = String(Math.floor(Math.random() * 999999) + 1).padStart(6, '0');
+    return `DEN-${year}-${seq}`;
+  }
+
+  function submitDenuncia() {
+    generatedProtocol = generateProtocol();
+    const now = new Date();
+    const dateStr = now.toLocaleString('pt-BR');
+
+    // Save to "DB"
+    denunciasDB[generatedProtocol] = {
+      protocol: generatedProtocol,
+      date: dateStr,
+      status: 'received',
+      category: document.querySelector('input[name="categoria"]:checked')?.value || '—',
+    };
+
+    document.getElementById('protocolNum').textContent = generatedProtocol;
+    document.getElementById('protocolDate').textContent = 'Recebida em: ' + dateStr;
+
+    // Mark step 5 done
+    markDone(5);
+
+    // Hide all step cards, show protocol
+    document.querySelectorAll('.section-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('step-protocolo').classList.add('active');
+    document.getElementById('status-section').classList.add('active');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copyProtocol() {
+    if (!generatedProtocol) return;
+    navigator.clipboard.writeText(generatedProtocol).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✅ Copiado!';
+      setTimeout(() => btn.innerHTML = '📋 Copiar protocolo', 2000);
+    });
+  }
+
+  function checkStatus() {
+    const input = document.getElementById('protocolInput').value.trim().toUpperCase();
+    const result = document.getElementById('statusResult');
+    const timeline = document.getElementById('statusTimeline');
+    const header = document.getElementById('statusHeader');
+
+    if (!input) { alert('Digite o número do protocolo.'); return; }
+
+    const denuncia = denunciasDB[input];
+
+    result.classList.add('show');
+
+    if (!denuncia) {
+      header.innerHTML = `<div style="color: var(--danger); font-family: var(--mono); font-size: 0.82rem;">❌ Protocolo não encontrado. Verifique o número e tente novamente.</div>`;
+      timeline.innerHTML = '';
+      return;
+    }
+
+    header.innerHTML = `
+      <div style="font-size:0.82rem; font-family:var(--mono); color:var(--text-dim);">
+        Protocolo: <strong style="color:var(--accent)">${denuncia.protocol}</strong> — ${denuncia.category}
+      </div>`;
+
+    const steps = [
+      { key: 'received',   label: 'Denúncia recebida',   icon: '📥', date: denuncia.date },
+      { key: 'analysis',   label: 'Em análise',          icon: '🔍', date: '' },
+      { key: 'forwarded',  label: 'Encaminhada',         icon: '📤', date: '' },
+      { key: 'concluded',  label: 'Concluída',           icon: '✅', date: '' },
+    ];
+
+    const statusOrder = ['received', 'analysis', 'forwarded', 'concluded'];
+    const currentIdx = statusOrder.indexOf(denuncia.status);
+
+    timeline.innerHTML = steps.map((s, i) => {
+      const isDone = i < currentIdx;
+      const isCurrent = i === currentIdx;
+      const cls = isDone ? 'done' : isCurrent ? 'current' : '';
+      return `
+        <div class="status-step ${cls}">
+          <div class="step-dot">${s.icon}</div>
+          <div class="step-info">
+            <div class="step-title">${s.label}</div>
+            <div class="step-date">${s.date || (isDone || isCurrent ? 'Concluído' : 'Aguardando')}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Pre-fill protocol field if just submitted
+  document.getElementById('protocolInput').addEventListener('focus', function() {
+    if (generatedProtocol && !this.value) this.value = generatedProtocol;
+  });
+</script>
+
+</body>
+</html>
